@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rajesh Kirana">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Rajesh Kirana Stores — Attendance &amp; Salary</title>
+<style>
+  :root{
+    --blue:#1d4ed8; --blue-h:#1e40af; --blue-50:#eff6ff; --blue-100:#dbeafe; --blue-200:#bfdbfe;
+    --ink:#0b0b0b; --text:#1e293b; --muted:#64748b; --line:#e2e8f0; --soft:#f8fafc;
+    --red:#b91c1c; --red-50:#fef2f2; --red-200:#fecaca; --amber:#92400e; --amber-50:#fffbeb;
+    --r:10px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;color:var(--text);background:#fff;-webkit-text-size-adjust:100%}
+  button,input,select{font:inherit;color:inherit}
+  button,label,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  input{font-size:16px!important}
+  .btn:active,.seg button:active,.icon-btn:active{transform:scale(.97)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+  .num{font-variant-numeric:tabular-nums}
+  :focus-visible{outline:3px solid var(--blue-200);outline-offset:2px}
+
+  /* Header */
+  .top{border-top:4px solid var(--blue);background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .head{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:flex-end;justify-content:space-between;padding-top:16px;padding-bottom:12px}
+  h1{margin:0;font-size:24px;line-height:1.2;color:var(--ink);font-weight:800;letter-spacing:-.01em}
+  .sub{margin:2px 0 0;color:var(--muted);font-size:13px}
+  .timings{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none;font-size:13px}
+  .timings li{padding:4px 10px;border-radius:999px;background:var(--blue-50);color:var(--blue-h)}
+  .timings li.lunch{background:var(--soft);color:var(--muted)}
+  .tabs{display:flex;gap:4px}
+  .tabs button{appearance:none;border:0;background:none;padding:10px 14px;min-height:44px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer}
+  .tabs button[aria-selected="true"]{color:var(--blue);border-bottom-color:var(--blue)}
+  .tabs button:hover{color:var(--blue-h)}
+  .tabs button{display:inline-flex;align-items:center;gap:8px}
+  .ti{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .timings-short{display:none}
+  .act-bar{display:none}
+  .add-toggle{margin-bottom:16px}
+
+  main{padding-top:24px;padding-bottom:64px}
+  h2{font-size:20px;margin:0;color:var(--ink);line-height:1.3}
+  h3{font-size:16px;margin:0 0 12px;color:var(--ink)}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+
+  /* Buttons */
+  .btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:var(--r);border:1px solid var(--line);background:#fff;font-weight:600;cursor:pointer;white-space:nowrap}
+  .btn:hover{border-color:var(--blue-200);background:var(--blue-50)}
+  .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  .btn.primary:hover{background:var(--blue-h)}
+  .btn.ghost{border-color:transparent;background:none;color:var(--blue)}
+  .btn.ghost:hover{background:var(--blue-50)}
+  .btn.danger{color:var(--red)}
+  .btn.danger:hover{background:var(--red-50);border-color:var(--red-200)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;background:#fff}
+  .icon-btn{width:44px;padding:0;font-size:18px}
+
+  /* Toolbar */
+  .bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;margin-bottom:16px}
+  .picker{display:flex;align-items:center;gap:6px}
+  .picker input{min-height:44px;border:1px solid var(--line);border-radius:var(--r);padding:0 10px;background:#fff}
+  .dayname{font-size:20px;font-weight:700;color:var(--ink);margin:0 0 4px}
+  .summary{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0 0 16px;padding:0;list-style:none;font-size:14px}
+  .summary b{color:var(--ink)}
+  .note{padding:10px 14px;border-radius:var(--r);font-size:14px;margin:0 0 16px}
+  .note.warn{background:var(--amber-50);color:var(--amber)}
+  .note.info{background:var(--blue-50);color:var(--blue-h)}
+
+  /* Attendance list */
+  .list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .list-head,.row{display:grid;grid-template-columns:minmax(0,1fr) 250px 250px;gap:16px;align-items:center;padding:12px 16px}
+  .list-head{background:var(--soft);font-size:13px;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line)}
+  .list-head span b{color:var(--text)}
+  .row+.row{border-top:1px solid var(--line)}
+  .who{min-width:0}
+  .name{display:block;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+  .meta{font-size:13px;color:var(--muted)}
+  .cell-lbl{display:none;font-size:12px;color:var(--muted);margin-bottom:4px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .seg button{appearance:none;border:0;background:#fff;min-height:44px;font-weight:600;color:var(--muted);cursor:pointer}
+  .seg button+button{border-left:1px solid var(--line)}
+  .seg button:hover:not(:disabled){background:var(--soft);color:var(--text)}
+  .seg button.p.on{background:var(--blue);color:#fff}
+  .seg button.a.on{background:var(--red-50);color:var(--red);box-shadow:inset 0 0 0 2px var(--red-200)}
+  .seg button:disabled{cursor:not-allowed;opacity:.5}
+  .off .offtxt{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px dashed var(--line);border-radius:var(--r);color:var(--muted);font-size:13px;background:var(--soft)}
+
+  /* Empty */
+  .empty{text-align:center;padding:48px 16px;border:1px dashed var(--blue-200);border-radius:12px;background:var(--blue-50)}
+  .empty h2{margin-bottom:6px}
+  .empty p{margin:0 auto 16px;max-width:440px;color:var(--muted)}
+
+  /* Stats */
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+  .stat{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .stat .k{font-size:13px;color:var(--muted)}
+  .stat .v{font-size:22px;font-weight:800;color:var(--ink);line-height:1.25}
+  .stat.hero{background:var(--blue);border-color:var(--blue)}
+  .stat.hero .k{color:var(--blue-100)}
+  .stat.hero .v{color:#fff}
+
+  /* Tables */
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin-bottom:12px}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+  thead th{background:var(--soft);font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+  tbody tr:last-child td{border-bottom:0}
+  tfoot td{background:var(--blue-50);font-weight:700;color:var(--ink);border-bottom:0;border-top:1px solid var(--blue-200)}
+  td.r,th.r{text-align:right}
+  td.pay{font-weight:800;color:var(--ink)}
+  .tname{font-weight:700;color:var(--ink);white-space:normal;min-width:120px}
+  .chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:var(--soft);color:var(--muted)}
+  .chip.warn{background:var(--amber-50);color:var(--amber)}
+  .sal-cards{display:none;list-style:none;margin:0 0 12px;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .sal-cards li{padding:12px 16px}
+  .sal-cards li+li{border-top:1px solid var(--line)}
+  .sal-cards .top-line{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+  .sal-cards .pay{font-size:18px;font-weight:800;color:var(--ink)}
+  .sal-cards .line{font-size:13px;color:var(--muted);margin-top:2px}
+  .sal-cards li.total{background:var(--blue-50)}
+  .formula{font-size:13px;color:var(--muted);margin:0 0 28px}
+
+  /* Register grid */
+  .reg th,.reg td{padding:6px 4px;text-align:center;font-size:12px;min-width:34px}
+  .reg th:first-child,.reg td:first-child{position:sticky;left:0;background:#fff;text-align:left;padding-left:12px;min-width:130px;z-index:1;border-right:1px solid var(--line)}
+  .reg thead th:first-child{background:var(--soft)}
+  .reg .wk{display:block;font-weight:400;font-size:10px;text-transform:none;letter-spacing:0}
+  .reg .today-col{background:var(--blue-50)}
+  .mk{display:block;line-height:1.35;font-weight:700}
+  .mk.P{color:var(--blue)}
+  .mk.A{color:var(--red)}
+  .mk.U{color:#cbd5e1;font-weight:400}
+  .mk.F{color:#e2e8f0;font-weight:400}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:0 0 8px}
+
+  /* Staff form */
+  .staff-grid{display:grid;grid-template-columns:360px minmax(0,1fr);gap:24px;align-items:start}
+  .panel{border:1px solid var(--line);border-radius:12px;padding:16px}
+  .field{margin-bottom:14px}
+  .field label,.field legend{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--text);padding:0}
+  .field input[type=text],.field input[type=number]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:var(--r);padding:0 12px;background:#fff}
+  .field input[aria-invalid="true"]{border-color:var(--red)}
+  .err{color:var(--red);font-size:13px;margin-top:4px}
+  fieldset{border:0;margin:0;padding:0}
+  .radios{display:grid;gap:6px}
+  .radios label{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r);cursor:pointer;font-weight:500;margin:0}
+  .radios label:has(input:checked){border-color:var(--blue);background:var(--blue-50);color:var(--blue-h)}
+  .radios input{accent-color:var(--blue);width:18px;height:18px;margin:0}
+  .radios .t{margin-left:auto;font-size:12px;color:var(--muted)}
+  .form-actions{display:flex;gap:8px}
+  .staff-list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .staff-list li{display:flex;align-items:center;gap:12px;padding:12px 16px}
+  .staff-list li+li{border-top:1px solid var(--line)}
+  .staff-list li.editing{background:var(--blue-50)}
+  .staff-list .info{flex:1;min-width:0}
+  .staff-list .sal{font-weight:700;color:var(--ink)}
+  .backup{margin-top:24px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+  #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:var(--r);font-size:14px;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100% - 32px)}
+  #toast.show{opacity:1;transform:translateX(-50%)}
+  #toast.bad{background:var(--red)}
+
+  @media (max-width:820px){
+    .list-head{display:none}
+    .row{grid-template-columns:minmax(0,1fr);gap:8px}
+    .cell{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:8px;min-width:0}
+    .cell-lbl{display:block;margin:0;line-height:1.3}
+    .cell-lbl .tm{display:block}
+    .seg button{padding:0 4px}
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .staff-grid{grid-template-columns:1fr}
+    .main-tbl{display:none}
+    .sal-cards{display:block}
+    .staff-list li{flex-wrap:wrap;gap:4px 8px}
+    .staff-list .info{flex:1 1 100%}
+    .staff-list .sal{margin-right:auto}
+  }
+  @media (max-width:640px){
+    body{font-size:15px}
+    .wrap{padding:0 14px}
+    .top{position:static;border-bottom:0}
+    .head{padding-top:12px;padding-bottom:8px;align-items:flex-start}
+    h1{font-size:22px}
+    .sub{display:none}
+    .timings{display:none}
+    .timings-short{display:block;margin:2px 0 0;font-size:13px;color:var(--muted)}
+    .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);
+          padding:4px 8px calc(4px + env(safe-area-inset-bottom));gap:0;max-width:none;justify-content:space-around;box-shadow:0 -2px 12px rgba(15,23,42,.06)}
+    .tabs button{flex:1;flex-direction:column;gap:2px;min-height:56px;padding:6px 4px;font-size:12px;border-bottom:0;border-radius:10px}
+    .tabs button[aria-selected="true"]{background:var(--blue-50)}
+    .ti{width:24px;height:24px}
+    main{padding-top:4px;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+    main.has-act{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
+    .dayname{font-size:18px}
+    .bar{gap:10px;margin-bottom:12px}
+    .bar>div{width:100%}
+    .picker input[type=date],.picker input[type=month]{flex:1;min-width:0}
+    .desk-act{display:none!important}
+    .act-bar{display:flex;position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:19;
+             gap:10px;align-items:center;padding:10px 14px;background:rgba(255,255,255,.96);border-top:1px solid var(--line);backdrop-filter:blur(6px)}
+    .act-bar .txt{font-size:13px;color:var(--muted);line-height:1.3}
+    .act-bar .txt b{display:block;font-size:15px;color:var(--ink)}
+    .act-bar .btn{flex:1;min-height:48px}
+    .summary{gap:6px;margin-bottom:12px}
+    .summary li{background:var(--soft);border-radius:999px;padding:4px 10px;font-size:13px}
+    .row{padding:12px 14px}
+    .seg button{min-height:48px;font-size:15px}
+    .list{border-radius:12px}
+    .stats{gap:8px}
+    .stat{padding:10px 12px}
+    .stat .v{font-size:20px}
+    .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .stat.hero{grid-column:1/-1}
+    .stat.hero .v{font-size:28px}
+    .panel{padding:14px}
+    .staff-list li{padding:12px 14px}
+    #toast{bottom:calc(140px + env(safe-area-inset-bottom))}
+  }
+  @media (max-width:420px){
+    h1{font-size:21px}
+    .seg button{font-size:14px}
+    .bar{align-items:stretch}
+  }
+  @media print{
+    .top{position:static}.tabs,.bar .btn,.backup,#toast{display:none!important}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap head">
+    <div>
+      <h1>Rajesh Kirana Stores</h1>
+      <p class="sub">Staff attendance &amp; salary · Open all 7 days</p>
+    </div>
+    <p class="timings-short">Morning 8–2 · Lunch 2–4 · Evening 4–10</p>
+    <ul class="timings" aria-label="Shop timings">
+      <li><b>Morning</b> 8 AM – 2 PM</li>
+      <li class="lunch">Lunch 2 – 4 PM</li>
+      <li><b>Evening</b> 4 PM – 10 PM</li>
+    </ul>
+  </div>
+  <nav class="wrap tabs" role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="att"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg><span>Attendance</span></button>
+    <button role="tab" data-tab="sal"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10M7 9h10M7 4c5 0 5 5 0 5h-0l8 11"/></svg><span>Salary</span></button>
+    <button role="tab" data-tab="staff"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.1 4.3 1.8 5 4.4"/></svg><span>Staff</span></button>
+  </nav>
+</header>
+
+<main class="wrap" id="main" tabindex="-1"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const KEY = 'rajesh-kirana-attendance-v1';
+const SHIFT = { m:{label:'Morning', time:'8 AM – 2 PM'}, e:{label:'Evening', time:'4 PM – 10 PM'} };
+const SHIFT_OPTS = { both:'Both shifts', morning:'Morning only', evening:'Evening only' };
+
+function today(){
+  return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+}
+function addDays(key,n){ const d=new Date(key+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
+function addMonths(ym,n){ let [y,m]=ym.split('-').map(Number); m+=n; while(m>12){m-=12;y++} while(m<1){m+=12;y--} return `${y}-${String(m).padStart(2,'0')}`; }
+function longDate(key){ return new Date(key+'T00:00:00Z').toLocaleDateString('en-IN',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'}); }
+function monthName(ym){ return new Date(ym+'-01T00:00:00Z').toLocaleDateString('en-IN',{timeZone:'UTC',month:'long',year:'numeric'}); }
+function daysIn(ym){ const [y,m]=ym.split('-').map(Number); return new Date(Date.UTC(y,m,0)).getUTCDate(); }
+const rs = n => '₹' + Math.round(n).toLocaleString('en-IN');
+const rs2 = n => '₹' + n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shiftsOf = s => s.shift==='both' ? ['m','e'] : s.shift==='morning' ? ['m'] : ['e'];
+const uid = () => Math.random().toString(36).slice(2,9);
+
+function load(){
+  try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s && Array.isArray(s.staff) && s.att && typeof s.att==='object') return s; }catch(e){}
+  return { staff:[], att:{} };
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); return true; }
+  catch(e){ toast('Could not save. Browser storage is full or blocked — export a backup.', true); return false; }
+}
+
+let state = load();
+const T0 = today();
+const HASH_TAB={'#attendance':'att','#salary':'sal','#staff':'staff'};
+let ui = { showForm:false, tab: HASH_TAB[location.hash] || (state.staff.length ? 'att' : 'staff'), date:T0, month:T0.slice(0,7), editId:null, err:{}, draft:null };
+
+let toastTimer;
+function toast(msg,bad){
+  const t=document.getElementById('toast'); t.textContent=msg; t.className='show'+(bad?' bad':'');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.className=bad?'bad':'',2600);
+}
+
+/* ---------- Attendance ---------- */
+function emptyStaff(){
+  return `<div class="empty">
+    <h2>Add your staff to get started</h2>
+    <p>Enter each worker's name, monthly salary and shift (both shifts, morning only or evening only). Then you can mark attendance every day.</p>
+    <button class="btn primary" data-go="staff">+ Add staff</button>
+  </div>`;
+}
+
+function renderAtt(){
+  if(!state.staff.length) return emptyStaff();
+  const d=ui.date, t=today(), future=d>t, day=state.att[d]||{};
+  let mT=0,mP=0,eT=0,eP=0,un=0,ab=0;
+  state.staff.forEach(s=>shiftsOf(s).forEach(k=>{
+    const v=(day[s.id]||{})[k];
+    if(k==='m'){mT++; if(v==='P')mP++;} else {eT++; if(v==='P')eP++;}
+    if(!v) un++; if(v==='A') ab++;
+  }));
+
+  const rows = state.staff.map(s=>{
+    const rec=day[s.id]||{};
+    const cells=['m','e'].map(k=>{
+      if(!shiftsOf(s).includes(k))
+        return `<div class="cell off"><span class="cell-lbl">${SHIFT[k].label}</span><span class="offtxt">Not on this shift</span></div>`;
+      const v=rec[k];
+      return `<div class="cell"><span class="cell-lbl"><b>${SHIFT[k].label}</b> <span class="tm">${SHIFT[k].time}</span></span>
+        <div class="seg" role="group" aria-label="${esc(s.name)} — ${SHIFT[k].label} shift">
+          <button class="p ${v==='P'?'on':''}" data-mark="${s.id}|${k}|P" aria-pressed="${v==='P'}" ${future?'disabled':''}>✓ Present</button>
+          <button class="a ${v==='A'?'on':''}" data-mark="${s.id}|${k}|A" aria-pressed="${v==='A'}" ${future?'disabled':''}>✕ Absent</button>
+        </div></div>`;
+    }).join('');
+    return `<li class="row"><div class="who"><span class="name">${esc(s.name)}</span><span class="meta">${SHIFT_OPTS[s.shift]}</span></div>${cells}</li>`;
+  }).join('');
+
+  return `
+    <div class="bar">
+      <div>
+        <p class="dayname">${longDate(d)}${d===t?' · Today':''}</p>
+        <div class="picker">
+          <button class="btn icon-btn" data-day="-1" aria-label="Previous day">‹</button>
+          <input type="date" id="datePick" value="${d}" max="${t}" aria-label="Choose date">
+          <button class="btn icon-btn" data-day="1" aria-label="Next day" ${d>=t?'disabled':''}>›</button>
+          <button class="btn ghost" data-day="today" ${d===t?'disabled':''}>Today</button>
+        </div>
+      </div>
+      <div class="picker">
+        <button class="btn ghost" id="clearDay" ${future||un===mT+eT?'disabled':''}>Clear day</button>
+        <button class="btn primary desk-act" data-act="allPresent" ${future||!un?'disabled':''}>✓ Mark ${un===mT+eT?'all':'remaining'} present</button>
+      </div>
+    </div>
+    ${future?`<p class="note warn">This date is in the future. You can mark attendance only for today or earlier days.</p>`:''}
+    <ul class="summary" aria-label="Day summary">
+      ${mT?`<li>Morning: <b class="num">${mP} / ${mT}</b> present</li>`:''}
+      ${eT?`<li>Evening: <b class="num">${eP} / ${eT}</b> present</li>`:''}
+      <li>Absent: <b class="num">${ab}</b></li>
+      <li>${un?`Not marked: <b class="num">${un}</b>`:'<b>All shifts marked ✓</b>'}</li>
+    </ul>
+    <ul class="list">
+      <li class="list-head" aria-hidden="true"><span>Staff</span><span><b>Morning</b> · 8 AM – 2 PM</span><span><b>Evening</b> · 4 PM – 10 PM</span></li>
+      ${rows}
+    </ul>
+    <p class="small muted" style="margin-top:12px">Tap a selected button again to clear it. Changes save automatically.</p>
+    ${!future&&un?`<div class="act-bar"><div class="txt"><b class="num">${un} not marked</b>${ab} absent</div>
+      <button class="btn primary" data-act="allPresent">✓ Mark ${un===mT+eT?'all':'rest'} present</button></div>`:''}`;
+}
+
+function mark(id,k,v){
+  const d=ui.date; if(d>today()) return;
+  const day=state.att[d]||(state.att[d]={});
+  const rec=day[id]||(day[id]={});
+  if(rec[k]===v) delete rec[k]; else rec[k]=v;
+  if(!Object.keys(rec).length) delete day[id];
+  if(!Object.keys(day).length) delete state.att[d];
+  save(); render();
+}
+
+/* ---------- Salary ---------- */
+function calcMonth(ym){
+  const days=daysIn(ym), t=today();
+  const rows=state.staff.map(s=>{
+    const sh=shiftsOf(s), total=days*sh.length, rate=s.salary/total;
+    let P=0,A=0,U=0;
+    for(let i=1;i<=days;i++){
+      const key=`${ym}-${String(i).padStart(2,'0')}`; if(key>t) continue;
+      const rec=(state.att[key]||{})[s.id]||{};
+      sh.forEach(k=>{ const v=rec[k]; if(v==='P')P++; else if(v==='A')A++; else U++; });
+    }
+    return {s,sh,total,rate,P,A,U,pay:Math.round(P*rate)};
+  });
+  return {days,rows};
+}
+
+function renderSal(){
+  if(!state.staff.length) return emptyStaff();
+  const ym=ui.month, t=today(), {days,rows}=calcMonth(ym);
+  const cur=ym===t.slice(0,7), future=ym>t.slice(0,7);
+  const tot=rows.reduce((a,r)=>({sal:a.sal+r.s.salary,P:a.P+r.P,A:a.A+r.A,U:a.U+r.U,pay:a.pay+r.pay}),{sal:0,P:0,A:0,U:0,pay:0});
+
+  const body=rows.map(r=>`<tr>
+      <td class="tname">${esc(r.s.name)}</td>
+      <td><span class="chip">${SHIFT_OPTS[r.s.shift]}</span></td>
+      <td class="r num">${rs(r.s.salary)}</td>
+      <td class="r num">${rs2(r.rate)}</td>
+      <td class="r num">${r.P} <span class="muted">/ ${r.total}</span></td>
+      <td class="r num">${r.A}</td>
+      <td class="r num">${r.U?`<span class="chip warn">${r.U}</span>`:'0'}</td>
+      <td class="r num pay">${rs(r.pay)}</td>
+    </tr>`).join('');
+
+  const cards=rows.map(r=>`<li>
+      <div class="top-line"><span class="name">${esc(r.s.name)}</span><span class="pay num">${rs(r.pay)}</span></div>
+      <div class="line num"><b style="color:var(--text)">${r.P} / ${r.total}</b> present · ${r.A} absent${r.U?` · <span class="chip warn">${r.U} not marked</span>`:''}</div>
+      <div class="line num">${rs(r.s.salary)}/month · ${rs2(r.rate)} per shift · ${SHIFT_OPTS[r.s.shift]}</div>
+    </li>`).join('');
+
+  const head=Array.from({length:days},(_,i)=>{
+    const key=`${ym}-${String(i+1).padStart(2,'0')}`;
+    const wk=new Date(key+'T00:00:00Z').toLocaleDateString('en-IN',{timeZone:'UTC',weekday:'short'}).slice(0,2);
+    return `<th class="${key===t?'today-col':''}">${i+1}<span class="wk">${wk}</span></th>`;
+  }).join('');
+  const reg=rows.map(r=>{
+    const cells=Array.from({length:days},(_,i)=>{
+      const key=`${ym}-${String(i+1).padStart(2,'0')}`;
+      const rec=(state.att[key]||{})[r.s.id]||{};
+      const marks=r.sh.map(k=>{
+        const v=key>t?'F':(rec[k]||'U');
+        const txt=v==='F'||v==='U'?'·':v;
+        const lab=`${SHIFT[k].label}: ${v==='P'?'Present':v==='A'?'Absent':v==='U'?'Not marked':'Upcoming'}`;
+        return `<span class="mk ${v}" title="${lab}">${txt}</span>`;
+      }).join('');
+      return `<td class="${key===t?'today-col':''}">${marks}</td>`;
+    }).join('');
+    return `<tr><td class="tname">${esc(r.s.name)}<br><span class="meta">${r.sh.length===2?'M / E':SHIFT[r.sh[0]].label}</span></td>${cells}</tr>`;
+  }).join('');
+
+  return `
+    <div class="bar">
+      <div>
+        <h2>Salary for ${monthName(ym)}</h2>
+        <p class="small muted" style="margin:2px 0 0">${days} days · ${cur?'Month in progress — figures are up to today':future?'Upcoming month':'Month complete'}</p>
+      </div>
+      <div class="picker">
+        <button class="btn icon-btn" data-month="-1" aria-label="Previous month">‹</button>
+        <input type="month" id="monthPick" value="${ym}" aria-label="Choose month">
+        <button class="btn icon-btn" data-month="1" aria-label="Next month">›</button>
+        <button class="btn" onclick="window.print()">Print</button>
+      </div>
+    </div>
+    ${tot.U&&!future?`<p class="note warn">${tot.U} shift${tot.U>1?'s are':' is'} not marked yet. Unmarked shifts are not paid — mark them on the Attendance tab before paying salary.</p>`:''}
+    <div class="stats">
+      <div class="stat hero"><div class="k">Total salary payable</div><div class="v num">${rs(tot.pay)}</div></div>
+      <div class="stat"><div class="k">Full monthly salaries</div><div class="v num">${rs(tot.sal)}</div></div>
+      <div class="stat"><div class="k">Present shifts</div><div class="v num">${tot.P}</div></div>
+      <div class="stat"><div class="k">Absent shifts</div><div class="v num">${tot.A}</div></div>
+    </div>
+    <ul class="sal-cards">${cards}
+      <li class="total"><div class="top-line"><span class="name">Total · ${rows.length} staff</span><span class="pay num">${rs(tot.pay)}</span></div>
+        <div class="line num">${tot.P} present · ${tot.A} absent · ${tot.U} not marked · of ${rs(tot.sal)} full salaries</div></li>
+    </ul>
+    <div class="tbl-wrap main-tbl">
+      <table>
+        <thead><tr><th>Name</th><th>Shift</th><th class="r">Monthly salary</th><th class="r">Per shift</th><th class="r">Present</th><th class="r">Absent</th><th class="r">Not marked</th><th class="r">Payable</th></tr></thead>
+        <tbody>${body}</tbody>
+        <tfoot><tr><td colspan="2">Total · ${rows.length} staff</td><td class="r num">${rs(tot.sal)}</td><td></td><td class="r num">${tot.P}</td><td class="r num">${tot.A}</td><td class="r num">${tot.U}</td><td class="r num">${rs(tot.pay)}</td></tr></tfoot>
+      </table>
+    </div>
+    <p class="formula">Per-shift rate = monthly salary ÷ (${days} days × shifts per day). Payable = present shifts × per-shift rate, rounded to the nearest rupee. Example: ₹12,000 for both shifts → ₹12,000 ÷ ${days*2} = ${rs2(12000/(days*2))} per shift.</p>
+
+    <h3>Attendance register — ${monthName(ym)}</h3>
+    <div class="legend"><span><b style="color:var(--blue)">P</b> Present</span><span><b style="color:var(--red)">A</b> Absent</span><span>· Not marked / upcoming</span><span>Both-shift staff: top = Morning, bottom = Evening</span></div>
+    <div class="tbl-wrap">
+      <table class="reg"><thead><tr><th>Staff</th>${head}</tr></thead><tbody>${reg}</tbody></table>
+    </div>`;
+}
+
+/* ---------- Staff ---------- */
+function renderStaff(){
+  const editing=ui.editId?state.staff.find(s=>s.id===ui.editId):null;
+  const f=ui.draft||(editing?{name:editing.name,salary:editing.salary,shift:editing.shift}:{name:'',salary:'',shift:'both'});
+  const e=ui.err;
+  const radios=Object.entries(SHIFT_OPTS).map(([k,v])=>`
+    <label><input type="radio" name="shift" value="${k}" ${f.shift===k?'checked':''}> ${v}
+      <span class="t">${k==='both'?'8–2 & 4–10':k==='morning'?'8 AM – 2 PM':'4 PM – 10 PM'}</span></label>`).join('');
+
+  const list=state.staff.length?`<ul class="staff-list">${state.staff.map(s=>`
+      <li class="${s.id===ui.editId?'editing':''}">
+        <div class="info"><span class="name">${esc(s.name)}</span><span class="meta">${SHIFT_OPTS[s.shift]}</span></div>
+        <span class="sal num">${rs(s.salary)}<span class="meta"> /month</span></span>
+        <button class="btn ghost" data-edit="${s.id}" aria-label="Edit ${esc(s.name)}">Edit</button>
+        <button class="btn ghost danger" data-del="${s.id}" aria-label="Remove ${esc(s.name)}">Remove</button>
+      </li>`).join('')}</ul>`
+    :`<div class="empty" style="padding:32px 16px"><p style="margin:0">No staff yet. Add your first worker using the form.</p></div>`;
+
+  const collapsed = state.staff.length && !editing && !ui.showForm && !Object.keys(e).length;
+  const formHtml = collapsed
+    ? `<div><button class="btn primary add-toggle" type="button" id="openForm">+ Add staff member</button>
+         <p class="small muted" style="margin:0">Tap Edit on a name to change salary or shift.</p></div>`
+    : `<form class="panel" id="staffForm" novalidate>
+        <h3>${editing?`Edit ${esc(editing.name)}`:'Add staff member'}</h3>
+        <div class="field">
+          <label for="fName">Name</label>
+          <input type="text" id="fName" name="name" value="${esc(f.name)}" placeholder="e.g. Ramesh Yadav" maxlength="40" autocomplete="off" ${e.name?'aria-invalid="true" aria-describedby="eName"':''}>
+          ${e.name?`<div class="err" id="eName">${e.name}</div>`:''}
+        </div>
+        <div class="field">
+          <label for="fSal">Monthly salary (₹)</label>
+          <input type="number" id="fSal" name="salary" value="${esc(f.salary)}" placeholder="e.g. 12000" min="1" step="1" inputmode="numeric" ${e.salary?'aria-invalid="true" aria-describedby="eSal"':''}>
+          ${e.salary?`<div class="err" id="eSal">${e.salary}</div>`:''}
+        </div>
+        <fieldset class="field">
+          <legend>Shift</legend>
+          <div class="radios">${radios}</div>
+        </fieldset>
+        <div class="form-actions">
+          <button class="btn primary" type="submit">${editing?'Save changes':'+ Add staff'}</button>
+          ${editing||state.staff.length?`<button class="btn" type="button" id="cancelEdit">${editing?'Cancel':'Done'}</button>`:''}
+        </div>
+        ${editing?`<p class="small muted" style="margin:12px 0 0">Salary and shift changes apply to every month's calculation, including past months.</p>`:''}
+      </form>`;
+  return `
+    <div class="staff-grid">
+      ${formHtml}
+      <section>
+        <div class="bar" style="margin-bottom:12px">
+          <h2>Staff <span class="muted num" style="font-weight:500">(${state.staff.length})</span></h2>
+          ${state.staff.length?`<span class="small muted num">Total monthly salary ${rs(state.staff.reduce((a,s)=>a+s.salary,0))}</span>`:''}
+        </div>
+        ${list}
+        <div class="backup">
+          <button class="btn" id="exportBtn" ${state.staff.length?'':'disabled'}>Export backup</button>
+          <label class="btn" for="importFile" style="margin:0">Import backup</label>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+          <span class="small muted">Data is saved in this browser only. Export a backup now and then.</span>
+        </div>
+      </section>
+    </div>`;
+}
+
+function submitStaff(form){
+  const name=form.name.value.trim().replace(/\s+/g,' ');
+  const salary=Number(form.salary.value);
+  const shift=form.shift.value||'both';
+  const err={};
+  if(!name) err.name='Enter a name.';
+  else if(state.staff.some(s=>s.id!==ui.editId && s.name.toLowerCase()===name.toLowerCase())) err.name='A staff member with this name already exists.';
+  if(!form.salary.value) err.salary='Enter the monthly salary.';
+  else if(!(salary>0) || !Number.isFinite(salary)) err.salary='Salary must be more than ₹0.';
+  ui.err=err;
+  if(Object.keys(err).length){ ui.draft={name,salary:form.salary.value,shift}; render(); document.getElementById(err.name?'fName':'fSal').focus(); return; }
+  if(ui.editId){
+    Object.assign(state.staff.find(s=>s.id===ui.editId),{name,salary:Math.round(salary),shift});
+    toast(`${name} updated`); ui.showForm=false;
+  } else {
+    state.staff.push({id:uid(),name,salary:Math.round(salary),shift});
+    toast(`${name} added`); ui.showForm=true;
+  }
+  ui.editId=null; ui.draft=null; save(); render();
+  document.getElementById('fName')?.focus();
+}
+
+/* ---------- Render / events ---------- */
+function render(){
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===ui.tab));
+  const main=document.getElementById('main');
+  main.innerHTML = ui.tab==='att'?renderAtt():ui.tab==='sal'?renderSal():renderStaff();
+  main.classList.toggle('has-act', !!main.querySelector('.act-bar'));
+}
+
+document.querySelector('.tabs').addEventListener('click',e=>{
+  const b=e.target.closest('[data-tab]'); if(!b) return;
+  ui.tab=b.dataset.tab; ui.err={}; ui.draft=null; ui.editId=null; ui.showForm=false; window.scrollTo(0,0); history.replaceState(null,'',{att:'#attendance',sal:'#salary',staff:'#staff'}[ui.tab]); render();
+});
+
+document.getElementById('main').addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-go]'); if(!t) return;
+  if(t.dataset.go){ ui.tab=t.dataset.go; render(); document.getElementById('fName')?.focus(); return; }
+  if(t.dataset.mark){ const [id,k,v]=t.dataset.mark.split('|'); mark(id,k,v); document.querySelector(`[data-mark="${t.dataset.mark}"]`)?.focus(); return; }
+  if(t.dataset.day){
+    const tt=today();
+    ui.date = t.dataset.day==='today'?tt:addDays(ui.date,Number(t.dataset.day));
+    if(ui.date>tt) ui.date=tt; render(); return;
+  }
+  if(t.dataset.month){ ui.month=addMonths(ui.month,Number(t.dataset.month)); render(); return; }
+  if(t.dataset.act==='allPresent'){
+    const d=ui.date; if(d>today()) return;
+    const day=state.att[d]||(state.att[d]={});
+    state.staff.forEach(s=>{ const rec=day[s.id]||(day[s.id]={}); shiftsOf(s).forEach(k=>{ if(!rec[k]) rec[k]='P'; }); });
+    save(); render(); toast('Marked present'); return;
+  }
+  if(t.id==='clearDay'){
+    if(confirm(`Clear all attendance for ${longDate(ui.date)}?`)){ delete state.att[ui.date]; save(); render(); toast('Day cleared'); }
+    return;
+  }
+  if(t.dataset.edit){ ui.editId=t.dataset.edit; ui.err={}; ui.draft=null; render(); const f=document.getElementById('fName'); f.focus(); f.scrollIntoView({block:'center',behavior:'smooth'}); return; }
+  if(t.dataset.del){
+    const s=state.staff.find(x=>x.id===t.dataset.del);
+    if(confirm(`Remove ${s.name}? All of their attendance records will also be deleted.`)){
+      state.staff=state.staff.filter(x=>x.id!==s.id);
+      Object.keys(state.att).forEach(d=>{ delete state.att[d][s.id]; if(!Object.keys(state.att[d]).length) delete state.att[d]; });
+      if(ui.editId===s.id){ ui.editId=null; ui.draft=null; }
+      save(); render(); toast(`${s.name} removed`);
+    }
+    return;
+  }
+  if(t.id==='cancelEdit'){ ui.editId=null; ui.showForm=false; ui.err={}; ui.draft=null; render(); return; }
+  if(t.id==='openForm'){ ui.showForm=true; render(); document.getElementById('fName').focus(); return; }
+  if(t.id==='exportBtn'){
+    const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`rajesh-kirana-attendance-${today()}.json`; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000); toast('Backup downloaded'); return;
+  }
+});
+
+document.getElementById('main').addEventListener('change',e=>{
+  if(e.target.id==='datePick' && e.target.value){ ui.date=e.target.value>today()?today():e.target.value; render(); }
+  if(e.target.id==='monthPick' && e.target.value){ ui.month=e.target.value; render(); }
+  if(e.target.id==='importFile' && e.target.files[0]){
+    const r=new FileReader();
+    r.onload=()=>{
+      try{
+        const d=JSON.parse(r.result);
+        const ok=d && Array.isArray(d.staff) && d.att && typeof d.att==='object' && d.staff.every(s=>s.id&&s.name&&s.salary>0&&SHIFT_OPTS[s.shift]);
+        if(!ok) throw new Error();
+        if(!confirm(`Replace current data with this backup (${d.staff.length} staff)?`)) return;
+        state=d; save(); ui.editId=null; render(); toast('Backup imported');
+      }catch(err){ toast('This file is not a valid Rajesh Kirana Stores backup.', true); }
+    };
+    r.onerror=()=>toast('Could not read the file.', true);
+    r.readAsText(e.target.files[0]);
+  }
+});
+
+document.getElementById('main').addEventListener('submit',e=>{
+  if(e.target.id==='staffForm'){ e.preventDefault(); submitStaff(e.target); }
+});
+
+render();
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
