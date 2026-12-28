@@ -167,6 +167,14 @@
   .staff-list .sal{font-weight:700;color:var(--ink)}
   .backup{margin-top:24px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 
+  .sync{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:6px 0 0}
+  .sync:empty{display:none}
+  .sync .dot{width:8px;height:8px;border-radius:50%;background:#94a3b8;display:inline-block}
+  .sync.live .dot{background:#16a34a}.sync.off .dot{background:#d97706}
+  .sync .lnk{appearance:none;border:0;background:none;color:var(--blue);font-weight:600;padding:6px 4px;min-height:32px;cursor:pointer}
+  .ro-note{background:var(--blue-50);color:var(--blue-h);border-radius:var(--r);padding:10px 14px;font-size:14px;margin:0 0 14px}
+  body.ro .seg button{pointer-events:none}
+  body.ro .seg button:not(.on){opacity:.45}
   #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:var(--r);font-size:14px;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100% - 32px)}
   #toast.show{opacity:1;transform:translateX(-50%)}
   #toast.bad{background:var(--red)}
@@ -243,6 +251,7 @@
     <div>
       <h1>Rajesh Kirana Stores</h1>
       <p class="sub">Staff attendance &amp; salary · Open all 7 days</p>
+      <div class="sync" id="sync" aria-live="polite"></div>
     </div>
     <p class="timings-short">Morning 8–2 · Lunch 2–4 · Evening 4–10</p>
     <ul class="timings" aria-label="Shop timings">
@@ -261,6 +270,21 @@
 <main class="wrap" id="main" tabindex="-1"></main>
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script>
+/* ===== Shared data (Firebase). Leave firebase:null to keep data on this phone only. ===== */
+window.RK_CLOUD = {
+  firebase: {
+    apiKey: "AIzaSyDnkfrQyCHwYGwisuBBp-01EZsemRsfpwM",
+    authDomain: "rajesh-kirana-stores.firebaseapp.com",
+    projectId: "rajesh-kirana-stores",
+    storageBucket: "rajesh-kirana-stores.firebasestorage.app",
+    messagingSenderId: "707610771460",
+    appId: "1:707610771460:web:ba013b154b6a394b147551"
+  },
+  databaseId: "default",   // name of the Firestore database
+  owners: ['07sanjaymore@gmail.com']   // Gmail address(es) allowed to edit, e.g. ['you@gmail.com']
+};
+</script>
 <script>
 const KEY = 'rajesh-kirana-attendance-v1';
 const SHIFT = { m:{label:'Morning', time:'8 AM – 2 PM'}, e:{label:'Evening', time:'4 PM – 10 PM'} };
@@ -284,15 +308,50 @@ function load(){
   try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s && Array.isArray(s.staff) && s.att && typeof s.att==='object') return s; }catch(e){}
   return { staff:[], att:{} };
 }
+const CLOUD_ON = !!(window.RK_CLOUD && window.RK_CLOUD.firebase);
+let RO = CLOUD_ON;                // view-only until the owner signs in
+let cloud = { status: CLOUD_ON?'connecting':'local', user:null };
 function save(){
-  try{ localStorage.setItem(KEY, JSON.stringify(state)); return true; }
-  catch(e){ toast('Could not save. Browser storage is full or blocked — export a backup.', true); return false; }
+  if(RO){ toast('View only — the owner must sign in to make changes.', true); return false; }
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){ if(!CLOUD_ON){ toast('Could not save. Browser storage is full or blocked — export a backup.', true); return false; } }
+  if(CLOUD_ON && window.cloudPush) window.cloudPush(state);
+  return true;
 }
+/* called by the Firebase module */
+window.cloudApply = (d)=>{
+  if(!(d && Array.isArray(d.staff) && d.att && typeof d.att==='object')) return;
+  state=d; try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  if(!state.staff.length && ui.tab!=='staff' && !RO) ui.tab='staff';
+  if(state.staff.length && ui.tab==='staff' && !location.hash && RO) ui.tab='att';
+  render();
+};
+window.cloudState = (patch)=>{
+  Object.assign(cloud,patch);
+  const owners=(window.RK_CLOUD.owners||[]).map(x=>x.toLowerCase());
+  RO = !(cloud.user && owners.includes((cloud.user.email||'').toLowerCase()));
+  if(!RO && window.cloudEmpty && state.staff.length && window.cloudPush){ window.cloudEmpty=false; window.cloudPush(state); toast('Your data is now shared online'); }
+  document.body.classList.toggle('ro',RO);
+  renderSync(); render();
+};
+function renderSync(){
+  const el=document.getElementById('sync'); if(!CLOUD_ON){ el.innerHTML=''; return; }
+  const st=cloud.status, u=cloud.user;
+  el.className='sync '+(st==='live'?'live':st==='offline'?'off':'');
+  const label = st==='live'?'Live · shared on all phones':st==='offline'?'Offline · changes will sync when online':st==='error'?'Could not reach shared data':'Connecting…';
+  const who = !u ? `View only · <button class="lnk" id="signIn">Owner sign in</button>`
+    : RO ? `${esc(u.email)} is not an owner · <button class="lnk" id="signOut">Sign out</button>`
+    : `Owner: ${esc(u.email)} · <button class="lnk" id="signOut">Sign out</button>`;
+  el.innerHTML=`<span class="dot"></span><span>${label}</span><span>·</span><span>${who}</span>`;
+}
+document.getElementById('sync').addEventListener('click',e=>{
+  if(e.target.id==='signIn') window.cloudSignIn?.();
+  if(e.target.id==='signOut') window.cloudSignOut?.();
+});
 
 let state = load();
 const T0 = today();
 const HASH_TAB={'#attendance':'att','#salary':'sal','#staff':'staff'};
-let ui = { showForm:false, tab: HASH_TAB[location.hash] || (state.staff.length ? 'att' : 'staff'), date:T0, month:T0.slice(0,7), editId:null, err:{}, draft:null };
+let ui = { showForm:false, tab: HASH_TAB[location.hash] || (state.staff.length || CLOUD_ON ? 'att' : 'staff'), date:T0, month:T0.slice(0,7), editId:null, err:{}, draft:null };
 
 let toastTimer;
 function toast(msg,bad){
@@ -305,7 +364,7 @@ function emptyStaff(){
   return `<div class="empty">
     <h2>Add your staff to get started</h2>
     <p>Enter each worker's name, monthly salary and shift (both shifts, morning only or evening only). Then you can mark attendance every day.</p>
-    <button class="btn primary" data-go="staff">+ Add staff</button>
+    ${RO?(CLOUD_ON&&cloud.status==='connecting'?'<p class="muted">Loading shared data…</p>':'<p class="muted">No staff added yet. The owner adds staff after signing in.</p>'):'<button class="btn primary" data-go="staff">+ Add staff</button>'}
   </div>`;
 }
 
@@ -345,11 +404,12 @@ function renderAtt(){
           <button class="btn ghost" data-day="today" ${d===t?'disabled':''}>Today</button>
         </div>
       </div>
-      <div class="picker">
+      ${RO?'':`<div class="picker">
         <button class="btn ghost" id="clearDay" ${future||un===mT+eT?'disabled':''}>Clear day</button>
         <button class="btn primary desk-act" data-act="allPresent" ${future||!un?'disabled':''}>✓ Mark ${un===mT+eT?'all':'remaining'} present</button>
-      </div>
+      </div>`}
     </div>
+    ${RO?'<p class="ro-note">View only. Attendance is marked by the owner.</p>':''}
     ${future?`<p class="note warn">This date is in the future. You can mark attendance only for today or earlier days.</p>`:''}
     <ul class="summary" aria-label="Day summary">
       ${mT?`<li>Morning: <b class="num">${mP} / ${mT}</b> present</li>`:''}
@@ -361,8 +421,8 @@ function renderAtt(){
       <li class="list-head" aria-hidden="true"><span>Staff</span><span><b>Morning</b> · 8 AM – 2 PM</span><span><b>Evening</b> · 4 PM – 10 PM</span></li>
       ${rows}
     </ul>
-    <p class="small muted" style="margin-top:12px">Tap a selected button again to clear it. Changes save automatically.</p>
-    ${!future&&un?`<div class="act-bar"><div class="txt"><b class="num">${un} not marked</b>${ab} absent</div>
+    ${RO?'':'<p class="small muted" style="margin-top:12px">Tap a selected button again to clear it. Changes save automatically.</p>'}
+    ${!RO&&!future&&un?`<div class="act-bar"><div class="txt"><b class="num">${un} not marked</b>${ab} absent</div>
       <button class="btn primary" data-act="allPresent">✓ Mark ${un===mT+eT?'all':'rest'} present</button></div>`:''}`;
 }
 
@@ -488,13 +548,13 @@ function renderStaff(){
       <li class="${s.id===ui.editId?'editing':''}">
         <div class="info"><span class="name">${esc(s.name)}</span><span class="meta">${SHIFT_OPTS[s.shift]}</span></div>
         <span class="sal num">${rs(s.salary)}<span class="meta"> /month</span></span>
-        <button class="btn ghost" data-edit="${s.id}" aria-label="Edit ${esc(s.name)}">Edit</button>
-        <button class="btn ghost danger" data-del="${s.id}" aria-label="Remove ${esc(s.name)}">Remove</button>
+        ${RO?'':`<button class="btn ghost" data-edit="${s.id}" aria-label="Edit ${esc(s.name)}">Edit</button>
+        <button class="btn ghost danger" data-del="${s.id}" aria-label="Remove ${esc(s.name)}">Remove</button>`}
       </li>`).join('')}</ul>`
-    :`<div class="empty" style="padding:32px 16px"><p style="margin:0">No staff yet. Add your first worker using the form.</p></div>`;
+    :`<div class="empty" style="padding:32px 16px"><p style="margin:0">No staff yet.${RO?"":" Add your first worker using the form."}</p></div>`;
 
   const collapsed = state.staff.length && !editing && !ui.showForm && !Object.keys(e).length;
-  const formHtml = collapsed
+  const formHtml = RO ? '' : collapsed
     ? `<div><button class="btn primary add-toggle" type="button" id="openForm">+ Add staff member</button>
          <p class="small muted" style="margin:0">Tap Edit on a name to change salary or shift.</p></div>`
     : `<form class="panel" id="staffForm" novalidate>
@@ -530,9 +590,9 @@ function renderStaff(){
         ${list}
         <div class="backup">
           <button class="btn" id="exportBtn" ${state.staff.length?'':'disabled'}>Export backup</button>
-          <label class="btn" for="importFile" style="margin:0">Import backup</label>
-          <input type="file" id="importFile" accept="application/json,.json" hidden>
-          <span class="small muted">Data is saved in this browser only. Export a backup now and then.</span>
+          ${RO?'':`<label class="btn" for="importFile" style="margin:0">Import backup</label>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>`}
+          <span class="small muted">${CLOUD_ON?'Data is shared online and visible to anyone with the link.':'Data is saved in this browser only. Export a backup now and then.'}</span>
         </div>
       </section>
     </div>`;
@@ -575,6 +635,7 @@ document.querySelector('.tabs').addEventListener('click',e=>{
 
 document.getElementById('main').addEventListener('click',e=>{
   const t=e.target.closest('button,[data-go]'); if(!t) return;
+  if(RO && (t.dataset.mark||t.dataset.act||t.dataset.edit||t.dataset.del||t.id==='clearDay'||t.id==='openForm')){ toast('View only — the owner must sign in to make changes.', true); return; }
   if(t.dataset.go){ ui.tab=t.dataset.go; render(); document.getElementById('fName')?.focus(); return; }
   if(t.dataset.mark){ const [id,k,v]=t.dataset.mark.split('|'); mark(id,k,v); document.querySelector(`[data-mark="${t.dataset.mark}"]`)?.focus(); return; }
   if(t.dataset.day){
@@ -636,9 +697,44 @@ document.getElementById('main').addEventListener('submit',e=>{
   if(e.target.id==='staffForm'){ e.preventDefault(); submitStaff(e.target); }
 });
 
-render();
+document.body.classList.toggle('ro',RO);
+renderSync(); render();
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+<script type="module">
+const C = window.RK_CLOUD;
+if (C && C.firebase) {
+  const V='10.12.2', B=`https://www.gstatic.com/firebasejs/${V}/`;
+  try {
+    const { initializeApp } = await import(B+'firebase-app.js');
+    const { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged } = await import(B+'firebase-auth.js');
+    const { initializeFirestore, persistentLocalCache, doc, onSnapshot, setDoc, serverTimestamp } = await import(B+'firebase-firestore.js');
+    const app = initializeApp(C.firebase);
+    const auth = getAuth(app);
+    const db = initializeFirestore(app, { localCache: persistentLocalCache() }, C.databaseId || '(default)');
+    const ref = doc(db, 'shops', 'rajesh-kirana');
+    window.cloudPush = (state) => {
+      setDoc(ref, { json: JSON.stringify(state), updatedAt: serverTimestamp(), by: auth.currentUser?.email || '' })
+        .catch(e => { console.error(e); window.cloudState({status:'error'}); });
+    };
+    onSnapshot(ref, { includeMetadataChanges: true }, (snap) => {
+      const fromCache = snap.metadata.fromCache;
+      window.cloudState({ status: fromCache ? (navigator.onLine ? 'connecting' : 'offline') : 'live' });
+      if (snap.exists()) { window.cloudEmpty = false; try { window.cloudApply(JSON.parse(snap.data().json)); } catch(e){} }
+      else if (!fromCache) { window.cloudEmpty = true; window.cloudState({}); }
+    }, (e) => { console.error(e); window.cloudState({status:'error'}); });
+    onAuthStateChanged(auth, (u) => window.cloudState({ user: u ? { email: u.email } : null }));
+    window.cloudSignIn = async () => {
+      const p = new GoogleAuthProvider();
+      try { await signInWithPopup(auth, p); }
+      catch (e) { if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') signInWithRedirect(auth, p); else if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') alert('Sign-in failed: ' + e.message); }
+    };
+    window.cloudSignOut = () => signOut(auth);
+    addEventListener('online', () => window.cloudState({}));
+    addEventListener('offline', () => window.cloudState({ status: 'offline' }));
+  } catch (e) { console.error(e); window.cloudState({ status: 'error' }); }
 }
 </script>
 </body>
