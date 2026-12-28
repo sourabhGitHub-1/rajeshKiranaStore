@@ -282,7 +282,7 @@ window.RK_CLOUD = {
     appId: "1:707610771460:web:ba013b154b6a394b147551"
   },
   databaseId: "default",   // name of the Firestore database
-  owners: ['07sanjaymore@gmail.com']   // Gmail address(es) allowed to edit, e.g. ['you@gmail.com']
+  owners: ['sourabhmore396@gmail.com', '07sanjaymore@gmail.com']   // Gmail address(es) allowed to edit, e.g. ['you@gmail.com']
 };
 </script>
 <script>
@@ -337,7 +337,7 @@ function renderSync(){
   const el=document.getElementById('sync'); if(!CLOUD_ON){ el.innerHTML=''; return; }
   const st=cloud.status, u=cloud.user;
   el.className='sync '+(st==='live'?'live':st==='offline'?'off':'');
-  const label = st==='live'?'Live · shared on all phones':st==='offline'?'Offline · changes will sync when online':st==='error'?'Could not reach shared data':'Connecting…';
+  const label = st==='live'&&window.cloudEmpty?'Online · nothing shared yet':st==='live'?'Live · shared on all phones':st==='offline'?'Offline · changes will sync when online':st==='error'?'Could not reach shared data':'Connecting…';
   const who = !u ? `View only · <button class="lnk" id="signIn">Owner sign in</button>`
     : RO ? `${esc(u.email)} is not an owner · <button class="lnk" id="signOut">Sign out</button>`
     : `Owner: ${esc(u.email)} · <button class="lnk" id="signOut">Sign out</button>`;
@@ -409,7 +409,7 @@ function renderAtt(){
         <button class="btn primary desk-act" data-act="allPresent" ${future||!un?'disabled':''}>✓ Mark ${un===mT+eT?'all':'remaining'} present</button>
       </div>`}
     </div>
-    ${RO?'<p class="ro-note">View only. Attendance is marked by the owner.</p>':''}
+    ${RO?(window.cloudEmpty?'<p class="ro-note"><b>These staff are saved on this device only and are not shared yet.</b> Tap <b>Owner sign in</b> at the top with an owner Gmail to share them with everyone.</p>':'<p class="ro-note">View only. Attendance is marked by the owner.</p>'):''}
     ${future?`<p class="note warn">This date is in the future. You can mark attendance only for today or earlier days.</p>`:''}
     <ul class="summary" aria-label="Day summary">
       ${mT?`<li>Morning: <b class="num">${mP} / ${mT}</b> present</li>`:''}
